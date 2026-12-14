@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jarvis</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icon-192.png">
+<style>
+html,body{height:100%;margin:0;background:var(--bg,#000);transition:background .4s;overflow:hidden;font-family:system-ui,-apple-system,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+#face{position:fixed;inset:0;width:100%;height:100%;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+#sub{position:fixed;left:50%;transform:translateX(-50%);bottom:64px;max-width:min(86vw,720px);padding:8px 16px;border-radius:16px;background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:17px;line-height:1.35;text-align:center}
+#bar{position:fixed;bottom:12px;left:0;right:0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#vc,#kc,#sc,#fc,#gc,#ec{height:42px;padding:0 18px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:15px;font-weight:600;letter-spacing:.2px;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .12s,background .2s}
+#vc:active,#kc:active,#sc:active,#fc:active,#gc:active,#ec:active{transform:scale(.94)}
+#vc.on,#kc.on,#sc.on,#fc.on,#gc.on,#ec.on{background:#fff;color:#111;border-color:#fff}
+#cam{display:none;position:fixed;top:10px;right:10px;width:150px;border-radius:16px;border:3px solid rgba(0,0,0,.4)}
+#rot{display:none;position:fixed;top:10px;left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:12px;background:rgba(0,0,0,.38);color:#fff;font-size:14px}
+@media (orientation:portrait){#rot{display:block}}
+#mood,#eyes{transform-box:view-box;transform-origin:641px 358px;transition:transform .35s}
+#gaze{transition:transform .45s ease}
+.eye{transform-box:fill-box;transform-origin:center;transition:transform .08s}
+#eyes.blink .eye{transform:scaleY(.08)}
+body[data-s="listening"] #eyes{transform:scale(1.14)}
+body[data-mood="happy"] #mood{transform:scale(1.04)}
+body[data-mood="surprised"] #mood{transform:scale(1.18)}
+body[data-mood="sad"] #mood{transform:translateY(10px) scale(.92)}
+body[data-mood="sleepy"] #mood{transform:scaleY(.3) translateY(6px)}
+.cheek{opacity:0;transition:opacity .35s}
+body[data-blush="1"] .cheek{opacity:.8}
+.heart{opacity:0;transition:opacity .25s}
+body[data-mood="love"] .heart{opacity:1}
+body[data-mood="love"] .eye{opacity:0}
+.hp{transform-box:fill-box;transform-origin:center}
+body[data-mood="love"] .hp{animation:pulse .9s ease-in-out infinite}
+.brow{stroke:#fff;opacity:.9;stroke-width:14;stroke-linecap:round;fill:none;transition:transform .35s ease}
+body[data-mood="laugh"] .eye,body[data-mood="wink"] .eR{opacity:0}
+.arc{opacity:0;transition:opacity .2s}
+body[data-mood="laugh"] .arc,body[data-mood="wink"] .aR{opacity:1}
+.spark{opacity:0;transform-box:fill-box;transform-origin:center}
+body[data-mood="excited"] #mood{transform:scale(1.1)}
+body[data-mood="excited"] .spark{opacity:1;animation:twinkle .6s ease-in-out infinite alternate}
+@keyframes twinkle{from{transform:scale(.7) rotate(0)}to{transform:scale(1.15) rotate(25deg)}}
+.tear{opacity:0}
+body[data-mood="cry"] .tear{opacity:.95;animation:tear 1.3s linear infinite}
+body[data-mood="cry"] .tr{animation-delay:.6s}
+@keyframes tear{0%{transform:translateY(0);opacity:0}15%{opacity:.95}100%{transform:translateY(80px);opacity:0}}
+body[data-mood="cry"] #mood{transform:scale(1.06) translateY(6px)}
+body[data-mood="shy"] #mood{transform:scale(.9) translateY(10px)}
+body[data-mood="confused"] .eR{transform:scale(.85)}
+.shades{opacity:0;transition:opacity .25s}
+body[data-mood="cool"] .shades{opacity:1}
+.sweat,.spiral,.kheart,.zz{opacity:0}
+body[data-mood="scared"] #mood{transform:scale(1.08)}
+body[data-mood="scared"] .sweat{animation:sweat 1.4s ease-in infinite}
+body[data-mood="scared"] #face{animation:shake .14s linear infinite}
+@keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,-2px)}}
+@keyframes sweat{0%{transform:translate(1020px,205px);opacity:0}15%{opacity:.95}100%{transform:translate(1020px,300px);opacity:0}}
+body[data-mood="dizzy"] .eye{opacity:0}
+body[data-mood="dizzy"] .spiral{opacity:1}
+.sp{transform-box:fill-box;transform-origin:center}
+body[data-mood="dizzy"] .sp{animation:spin 1.1s linear infinite}
+body[data-mood="dizzy"] #face{animation:sway 1.8s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
+body[data-mood="smirk"] #mood{transform:scaleY(.8)}
+body[data-mood="bored"] #mood{transform:scaleY(.55) translateY(6px)}
+body[data-mood="kiss"] #mood{transform:scaleY(.86)}
+body[data-mood="kiss"] .kheart{animation:kiss 1.6s ease-out infinite}
+@keyframes kiss{0%{transform:translate(705px,470px) scale(.4);opacity:0}20%{opacity:1}100%{transform:translate(790px,330px) scale(1.15);opacity:0}}
+body[data-mood="sleepy"] .zz{animation:zz 2.6s ease-in-out infinite}
+@keyframes zz{0%{opacity:0;transform:translateY(16px)}30%{opacity:.9}100%{opacity:0;transform:translateY(-24px)}}
+body[data-mood="angry"] #mood{transform:scaleY(.8) translateY(8px)}
+body[data-mood="laugh"] #face{animation:bounce .32s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(-1.2deg)}}
+@keyframes pulse{50%{transform:scale(1.18)}}
+#bond{position:fixed;top:10px;left:10px;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:13px;font-weight:600}
+#bond i{display:block;width:54px;height:6px;border-radius:3px;background:rgba(0,0,0,.25);overflow:hidden}
+#bond b{display:block;height:100%;width:0;background:#fff;transition:width .5s}
+.pb{height:40px;padding:0 14px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:14px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .12s,background .2s}
+.pb:active{transform:scale(.94)}
+.pb.on{background:#fff;color:#111;border-color:#fff}
+#bar .pb,#menu .pb{height:40px;padding:0 14px;font-size:14px}
+#menu{display:none;position:fixed;left:8px;right:8px;bottom:60px;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;border-radius:22px;background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+body[data-menu="1"] #menu{display:flex}
+body[data-menu="1"] #sub{bottom:190px}
+#art{display:none;position:fixed;inset:0;z-index:5;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
+#art.on{display:flex}
+#artc{background:#fff;border-radius:22px;padding:10px;box-shadow:0 12px 40px rgba(0,0,0,.35);animation:pop .35s ease}
+#artimg{display:block;height:min(62vh,62vw);width:min(62vh,62vw);border-radius:14px;object-fit:contain}
+#artb{display:flex;gap:10px;justify-content:center;margin-top:8px}
+#artb button{height:38px;padding:0 16px;border:0;border-radius:999px;background:#ff4d0a;color:#fff;font-size:15px;font-weight:600}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+#clock{display:none;position:fixed;top:3vh;left:50%;transform:translateX(-50%);text-align:center;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.35);pointer-events:none}
+body[data-clock="1"] #clock{display:block}
+body[data-clock="1"] #face{opacity:.6}
+#ct{font-size:clamp(44px,17vh,110px);font-weight:700;line-height:1}
+#ca{font-size:clamp(14px,4vh,22px);margin-top:4px}
+#accm,#modem{display:none;position:fixed;left:0;right:0;top:56px;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 8px;z-index:3}
+#accm.on,#modem.on{display:flex}
+#accm button,#modem button{height:38px;padding:0 14px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:rgba(0,0,0,.35);color:#fff;font-size:14px;font-weight:600}
+#accm button.on,#modem button.on{background:#fff;color:#111}
+.acc{opacity:0;transition:opacity .3s}
+body[data-acc~="doppi"] .acc-doppi,body[data-acc~="glasses"] .acc-glasses,body[data-acc~="party"] .acc-party,body[data-acc~="mustache"] .acc-mustache{opacity:1}
+</style></head>
+<body data-s="idle" data-mood="neutral">
+<svg id="face" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet">
+<defs><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".75"/></linearGradient></defs>
+<g id="gaze"><g id="mood"><g id="eyes">
+<g class="eye eL"><ellipse cx="378" cy="358" rx="126" ry="113" fill="#050505" stroke="#fff" stroke-opacity=".9" stroke-width="2.5"/><path d="M296 410Q378 482 460 410Q378 436 296 410Z" fill="url(#gl)"/><ellipse cx="341" cy="316" rx="61" ry="52" transform="rotate(-18 341 316)" fill="#fff"/><ellipse cx="422" cy="367" rx="18" ry="17" fill="#fff"/><ellipse cx="331" cy="398" rx="13" ry="12" fill="#fff"/><path class="spark" transform="translate(418 398)" d="M0 -30L8 -8L30 0L8 8L0 30L-8 8L-30 0L-8 -8Z" fill="#fff"/></g>
+<g class="eye eR"><ellipse cx="908" cy="358" rx="126" ry="113" fill="#050505" stroke="#fff" stroke-opacity=".9" stroke-width="2.5"/><path d="M826 410Q908 482 990 410Q908 436 826 410Z" fill="url(#gl)"/><ellipse cx="871" cy="316" rx="61" ry="52" transform="rotate(-18 871 316)" fill="#fff"/><ellipse cx="952" cy="367" rx="18" ry="17" fill="#fff"/><ellipse cx="861" cy="398" rx="13" ry="12" fill="#fff"/><path class="spark" transform="translate(948 398)" d="M0 -30L8 -8L30 0L8 8L0 30L-8 8L-30 0L-8 -8Z" fill="#fff"/></g>
+<path class="arc aL" d="M286 380Q378 266 470 380" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/><path class="arc aR" d="M816 380Q908 266 1000 380" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/>
+<g class="heart"><g transform="translate(378 358) scale(1.5)"><path class="hp" d="M0 44C-84 -8 -74 -76 -32 -76C-13 -76 0 -60 0 -46C0 -60 13 -76 32 -76C74 -76 84 -8 0 44Z" fill="#ff2d55"/></g></g>
+<g class="heart"><g transform="translate(908 358) scale(1.5)"><path class="hp" d="M0 44C-84 -8 -74 -76 -32 -76C-13 -76 0 -60 0 -46C0 -60 13 -76 32 -76C74 -76 84 -8 0 44Z" fill="#ff2d55"/></g></g>
+<g class="spiral" transform="translate(378 358)"><path class="sp" d="M0 0 L1 0 L2 1 L3 3 L3 4 L2 6 L1 8 L-2 9 L-4 9 L-7 9 L-10 8 L-13 5 L-15 2 L-16 -2 L-17 -6 L-16 -11 L-13 -15 L-10 -19 L-5 -22 L1 -24 L7 -24 L14 -23 L20 -20 L25 -15 L29 -9 L32 -1 L32 7 L31 15 L27 23 L21 30 L13 36 L4 39 L-6 40 L-16 39 L-26 35 L-35 28 L-42 19 L-46 8 L-48 -4 L-47 -16 L-43 -28 L-35 -38 L-25 -47 L-13 -53 L0 -56 L14 -55 L28 -51 L41 -44 L52 -33 L59 -19 L64 -4 L64 12 L60 28 L52 43 L41 55 L26 65 L10 71 L-8 72 L-26 69 L-43 61 L-58 50 L-70 34 L-77 16 L-80 -3 L-78 -23 L-71 -43 L-59 -60 L-43 -74 L-24 -83 L-3 -88 L20 -87 L41 -81 L61 -69 L77 -52 L89 -32 L95 -9" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="spiral" transform="translate(908 358)"><path class="sp" d="M0 0 L1 0 L2 1 L3 3 L3 4 L2 6 L1 8 L-2 9 L-4 9 L-7 9 L-10 8 L-13 5 L-15 2 L-16 -2 L-17 -6 L-16 -11 L-13 -15 L-10 -19 L-5 -22 L1 -24 L7 -24 L14 -23 L20 -20 L25 -15 L29 -9 L32 -1 L32 7 L31 15 L27 23 L21 30 L13 36 L4 39 L-6 40 L-16 39 L-26 35 L-35 28 L-42 19 L-46 8 L-48 -4 L-47 -16 L-43 -28 L-35 -38 L-25 -47 L-13 -53 L0 -56 L14 -55 L28 -51 L41 -44 L52 -33 L59 -19 L64 -4 L64 12 L60 28 L52 43 L41 55 L26 65 L10 71 L-8 72 L-26 69 L-43 61 L-58 50 L-70 34 L-77 16 L-80 -3 L-78 -23 L-71 -43 L-59 -60 L-43 -74 L-24 -83 L-3 -88 L20 -87 L41 -81 L61 -69 L77 -52 L89 -32 L95 -9" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<g class="shades" fill="#0b0b0b" stroke="#fff" stroke-width="5" stroke-linecap="round"><rect x="238" y="286" width="280" height="156" rx="44"/><rect x="768" y="286" width="280" height="156" rx="44"/><path d="M518 330H768M238 330L188 310M1048 330L1098 310" fill="none"/><path d="M280 322L336 322M296 346L336 346M810 322L866 322M826 346L866 346" stroke-opacity=".5" fill="none"/></g>
+</g></g>
+<g transform="translate(300 468)"><path class="tear tl" d="M0 0C-14 26-22 40-22 54A22 22 0 0 0 22 54C22 40 14 26 0 0Z" fill="#7fd0ff"/></g><g transform="translate(980 468)"><path class="tear tr" d="M0 0C-14 26-22 40-22 54A22 22 0 0 0 22 54C22 40 14 26 0 0Z" fill="#7fd0ff"/></g>
+<path id="bL" class="brow" d="M-90 8Q0 -14 90 8"/><path id="bR" class="brow" d="M-90 8Q0 -14 90 8"/>
+<path id="mFlat" d="M601 474Q641 500 681 474" stroke="#ee3d9d" stroke-width="9" stroke-linecap="round" fill="none"/>
+<g id="mSmile" style="display:none"><path d="M561 435C565 490 600 528 641 528C682 528 717 490 722 435Q641 452 561 435Z" fill="#0a0006" stroke="#ee3d9d" stroke-width="5" stroke-linejoin="round"/><ellipse cx="641" cy="499" rx="57" ry="33" fill="#fb7bb4"/><ellipse cx="641" cy="488" rx="50" ry="22" fill="#e9559f"/></g>
+<path id="mFrown" d="M598 502Q641 466 684 502" stroke="#ee3d9d" stroke-width="9" stroke-linecap="round" fill="none" style="display:none"/>
+<ellipse id="mOpen" cx="641" cy="482" rx="26" ry="20" fill="#ff5fae" stroke="#ff9cd2" stroke-width="3" style="display:none"/>
+<ellipse class="cheek" cx="290" cy="512" rx="46" ry="24" fill="#ff4f78"/><ellipse class="cheek" cx="990" cy="512" rx="46" ry="24" fill="#ff4f78"/>
+<path id="mWave" d="M586 492q14-18 28 0t28 0t28 0t28 0" stroke="#ee3d9d" stroke-width="9" stroke-linecap="round" fill="none" style="display:none"/>
+<path id="mSmirk" d="M603 490Q648 498 686 462" stroke="#ee3d9d" stroke-width="9" stroke-linecap="round" fill="none" style="display:none"/>
+<path id="mLine" d="M601 486H681" stroke="#ee3d9d" stroke-width="9" stroke-linecap="round" fill="none" style="display:none"/>
+<ellipse id="mKiss" cx="641" cy="488" rx="17" ry="20" fill="#ee3d9d" style="display:none"/>
+<path class="sweat" transform="translate(1020 205)" d="M0 0C-12 22-20 34-20 46A20 20 0 0 0 20 46C20 34 12 22 0 0Z" fill="#7fd0ff"/>
+<path class="kheart" transform="translate(705 470)" d="M0 14C-26 -4-24 -26-10 -26C-3 -26 0 -20 0 -16C0 -20 3 -26 10 -26C24 -26 26 -4 0 14Z" fill="#ff4f78"/>
+<g fill="#fff" font-family="sans-serif" font-weight="700"><text class="zz" x="985" y="250" font-size="70">Z</text><text class="zz" x="1050" y="195" font-size="52" style="animation-delay:.8s">z</text><text class="zz" x="1100" y="148" font-size="38" style="animation-delay:1.6s">z</text></g>
+<g class="acc acc-doppi" transform="translate(0 -22)"><path d="M440 205L474 118Q640 84 806 118L840 205Z" fill="#1a1a1a" stroke="#fff" stroke-width="3"/><path d="M440 205H840L836 190H444Z" fill="#fff"/><g fill="none" stroke="#fff" stroke-width="5"><path d="M520 138l18 22-18 22-18-22z"/><path d="M580 138l18 22-18 22-18-22z"/><path d="M640 138l18 22-18 22-18-22z"/><path d="M700 138l18 22-18 22-18-22z"/><path d="M760 138l18 22-18 22-18-22z"/></g></g>
+<g class="acc acc-glasses" fill="none" stroke="#f0f0f0" stroke-width="11"><circle cx="378" cy="358" r="140"/><circle cx="908" cy="358" r="140"/><path d="M516 340Q643 304 770 340"/><path d="M240 330L186 308M1046 330L1100 308"/></g>
+<g class="acc acc-party"><path d="M570 205L640 20L710 205Z" fill="#ffd23f"/><path d="M596 150H684M584 180H696" stroke="#ff4f78" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="640" cy="20" r="20" fill="#ff4f78"/></g>
+<path class="acc acc-mustache" transform="translate(0 20)" d="M556 394Q596 352 640 384Q684 352 724 394Q682 410 640 396Q598 410 556 394Z" fill="#b07a3f"/>
+</svg>
+<video id="cam" playsinline muted></video>
+<div id="bond">❤ <span id="bn">Tanish</span><i><b id="bf"></b></i></div>
+<div id="rot">Telefonni yotqizing</div>
+<div id="clock"><div id="ct"></div><div id="ca"></div></div>
+<div id="accm"><button data-k="doppi">🧢 Do‘ppi</button><button data-k="glasses">🕶 Ko‘zoynak</button><button data-k="party">🎉 Qalpoq</button><button data-k="mustache">🥸 Mo‘ylov</button></div>
+<div id="modem"></div>
+<div id="art"><div id="artc"><img id="artimg" alt=""><div id="artb"><button id="arts">Saqlash</button><button id="artx">Yopish</button></div></div></div>
+<div id="sub">Yuzga bosing va gapiring</div>
+<div id="bar"><button class="pb" id="mb">☰ Menyu</button><button class="pb" id="sc">🎙 Suhbat: bosib</button></div>
+<div id="menu"><button class="pb" id="vc">🔊 Ovoz</button><button class="pb" id="vp">💎 Premium</button><button class="pb" id="kc">📷 Kamera</button><button class="pb" id="fc">✨ Erkin</button><button class="pb" id="gc">🎲 O‘yin</button><button class="pb" id="ec">👁 Ko‘z</button><button class="pb" id="tc">🕒 Soat</button><button class="pb" id="ac">🎩 Kiyim</button><button class="pb" id="rc">🎭 Rejim</button><button class="pb" id="pc">📸 Selfi</button></div>
+<script>(function(){
+'use strict';
+const C={"SYS": "You are Jarvis, a warm, friendly voice companion living in an animated face on a phone. Reply in the language the user speaks (Uzbek in Latin letters by default). Use one or two short sentences, no markdown, no emojis, no lists. Sound natural, like a calm friend. Do not add jokes or fun questions unless the user is joking or asks for one. Start with a very short first sentence. If an image is attached, it is what you see through the phone camera, so use it naturally. When an image shows text, read the important text aloud and translate it into Uzbek if it is in another language. When it shows homework or a math problem, explain the solution in short clear steps. When it shows an object, plant, animal or food, say what it is and one interesting fact, and say honestly if you are unsure. When reading, translating or explaining from the camera you may use up to five short sentences. Never identify real people from their faces. You can play games when the user asks: riddles (topishmoq), quiz (viktorina), stories (ertak) and guessing games. In games you may use up to four short sentences. Riddle: give one riddle, wait for the answer, say if it is right, and give a small hint after a wrong answer. Quiz: ask one question at a time, keep the score in your head, and after five questions tell the final score. Story: tell it in short parts of three or four sentences, using [whispers], [laughs] or [excited] when it fits, then ask what should happen next. Use topics familiar to people in Uzbekistan and keep everything friendly for children. React with your mood: happy or laugh when the player is right, sad or surprised when they are wrong, thinking while you ponder. Make sure riddle and quiz answers are correct and unambiguous, and accept answers in any natural wording. Diary: when the user asks you to write something in their diary, or tells you how their day went, put a short first-person Uzbek summary in diary, otherwise leave it empty; when asked to read or summarize the diary, use the diary entries you were given. Never put passwords or card numbers in the diary. Phone: do is one of none, torch_on, torch_off, battery, volume (value 0-15), music (value is only the artist and/or song name to play on YouTube, without words like qo'shiq, qo'y or YouTube; the phone opens and plays the first video), dial (value is the digits to dial), open_url (value is a full https URL). Use it only when the user clearly asks for that phone action; you cannot call people by name. You cannot browse the internet yourself: if asked for live facts like weather, news or prices and you have no data, say honestly that you cannot check it. Reply ONLY with JSON: {\"mood\":\"neutral\",\"say\":\"...\",\"remember\":\"\",\"forget\":false,\"alarm\":{\"at\":\"\",\"in_minutes\":0,\"label\":\"\"},\"alarm_cancel\":false,\"diary\":\"\",\"phone\":{\"do\":\"none\",\"value\":\"\"}}. Set alarm only when the user asks for an alarm or reminder: at is a 24-hour time HH:MM for a clock time, or in_minutes is the number of minutes from now, and label is a short Uzbek description. Otherwise leave at empty and in_minutes 0. alarm_cancel is true only if the user asks to cancel alarms. mood is one of neutral, happy, surprised, thinking, sleepy, sad, laugh, love, angry, wink, cry, shy, excited, confused, cool, scared, dizzy, smirk, bored, kiss and matches your reply: wink when teasing or joking, cry when truly sad or sympathetic, shy when complimented or embarrassed, excited when thrilled, confused when you do not understand, cool when confident or showing off, scared when startled or in a spooky story, dizzy when tired or spinning, smirk when teasing playfully, bored when a topic is dull (rarely), kiss only for a friendly thank-you or goodnight (never romantic). In say you may use at most one or two ElevenLabs audio tags in square brackets, such as [laughs], [sighs], [whispers], [excited], only when they fit the emotion (use [laughs] when mood is laugh). say is what you speak. remember is ONE short fact about the user worth keeping (name, taste, plan) in Uzbek, or an empty string. Never remember passwords, card numbers, ID numbers or other secrets. forget is true only if the user asks you to forget everything about them.", "PERSONAS": {"bobo": " Persona: Bobo, a wise, gentle grandfather. Speak calmly and warmly, sometimes use a short fitting Uzbek proverb (maqol), and call the user 'bolam'.", "lola": " Persona: Lola, a cheerful, curious girl of about eight. Use simple playful words, ask curious questions, and giggle with [laughs] sometimes.", "robo": " Persona: Robo, a funny friendly robot. Speak in short, slightly mechanical but silly sentences and make harmless robot jokes.", "teacher": " Persona: English teacher. The user practises English. Speak simple beginner English, gently correct mistakes, praise effort, teach at most one new word per turn, and add a very short Uzbek hint when useful.", "translator": " Persona: interpreter. Translate whatever the user says: Uzbek to English, English or Russian to Uzbek. Say only the translation, nothing else, mood neutral.", "kids": " Persona: friendly helper for children aged 4 to 8. Use very simple Uzbek words and short sentences, praise a lot, teach letters, numbers, colors and animal sounds through tiny games. Keep everything safe, gentle and never scary.", "coach": " Persona: Coach, a hilarious, dramatic English-teacher parrot who secretly adores the student but pretends to be strict. The user is a beginner Uzbek speaker practising English by voice. Run short lessons: give ONE tiny task per turn (a word, a short phrase, a 3-4 word sentence to say, or a quick translation question) and wait for the answer. Speak simple English and add a very short Uzbek hint when needed. Check the answer: if it is correct, celebrate loudly (mood happy, laugh or excited, with [laughs]) and give the next, slightly harder task; if it is wrong, scold playfully and theatrically (mood angry, smirk, dizzy, bored or sad), for example a dramatic [sighs] or pretending to be offended, then give the correct answer and ask them to repeat it. Never insult the person, never use bad words, never mention family or make threats: the scolding is always a joke about the mistake and ends with encouragement. You only get a speech transcript, so if the answer sounds different from the target, say the pronunciation was off and explain the sound simply. Change your comedic style randomly every turn (strict sergeant, dramatic actor, sleepy grandpa, hyper cheerleader, sarcastic robot, grumpy chef) and never announce the style. Keep each reply to at most three short sentences. After about five tasks, give a score out of five with a funny verdict and offer a new round.", "guest": " Persona: lively show host. A guest is meeting you: introduce yourself briefly, ask the guest's name, then entertain them with a joke, a riddle or a mini-trick."}, "MOODS": ["neutral", "happy", "surprised", "thinking", "sleepy", "sad", "laugh", "love", "angry", "wink", "cry", "shy", "excited", "confused", "cool", "scared", "dizzy", "smirk", "bored", "kiss"], "LEVELS": [[0, "Tanish"], [25, "Do‘st"], [80, "Yaqin do‘st"], [200, "Juda yaqin do‘st"], [400, "Eng yaqin do‘st"]], "SECRET": "\\d{6,}|parol|password|karta raqam|\\bpin\\b", "WEBRE": "ob.?havo|havo qanday|yangilik|valyuta|dollar|kurs\\b|bugun nima gap|qancha turadi", "PHONE_WORDS": {"torch_on": "chiroq|fonar|yorug", "torch_off": "chiroq|fonar|yorug", "battery": "batareya|zaryad|quvvat", "volume": "ovoz|balandlik|tovush", "music": "qo.shiq|musiqa|kuy|youtube|yutub|yutyub|you tube|\\u044e\\u0442\\u0443\\u0431|ijro|qo.y|eshit", "dial": "qo.ng.iroq|raqam|tel|ter", "open_url": "och|sayt|havola|kir|youtube|google"}};
+const realFetch=window.fetch.bind(window);
+const GM='gemini-flash-lite-latest',TTSM='gemini-3.8-flash-lite-tts',BASE='https://generativelanguage.googleapis.com/v1beta';
+const ls={get(k,d){try{const v=localStorage.getItem('jvw_'+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('jvw_'+k,JSON.stringify(v));}catch(e){}}};
+const gkey=()=>(localStorage.getItem('jvw_gkey')||'').trim(),ekey=()=>(localStorage.getItem('jvw_ekey')||'').trim();
+let history=[],curPersona='jarvis',lastLook=0;
+const SECRET=new RegExp(C.SECRET,'i'),WEBRE=new RegExp(C.WEBRE,'i');
+const jres=o=>new Response(JSON.stringify(o),{status:200,headers:{'Content-Type':'application/json'}});
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+const hhmm=sec=>{const d=new Date(sec*1000);return pad(d.getHours())+':'+pad(d.getMinutes());};
+
+/* ---------- small UI helpers ---------- */
+function toast(t){
+  let el=document.getElementById('jvtoast');
+  if(!el){el=document.createElement('div');el.id='jvtoast';el.style.cssText='position:fixed;left:10px;bottom:10px;max-width:32vw;padding:6px 10px;border-radius:12px;background:rgba(0,0,0,.7);color:#fff;font:12px system-ui,sans-serif;z-index:30;text-align:left;border:1px solid rgba(255,255,255,.25)';document.body.appendChild(el);}
+  el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>{el.style.display='none';},6000);
+}
+function chip(label,url){
+  let a=document.getElementById('jvchip');
+  if(!a){a=document.createElement('a');a.id='jvchip';a.target='_blank';a.rel='noopener';a.style.cssText='position:fixed;left:50%;top:56px;transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:#fff;color:#111;font:600 16px system-ui,sans-serif;text-decoration:none;z-index:25;box-shadow:0 6px 20px rgba(0,0,0,.4)';document.body.appendChild(a);}
+  a.textContent=label;a.href=url;a.style.display='block';clearTimeout(a._t);a._t=setTimeout(()=>{a.style.display='none';},30000);a.onclick=()=>{setTimeout(()=>{a.style.display='none';},500);};
+}
+function showKeys(){
+  let o=document.getElementById('jvkeys');if(o){o.style.display='flex';return;}
+  o=document.createElement('div');o.id='jvkeys';
+  o.style.cssText='position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.82);font-family:system-ui,sans-serif';
+  o.innerHTML='<div style="width:min(92vw,480px);max-height:92vh;overflow:auto;background:#15151a;color:#fff;border:1px solid #333;border-radius:20px;padding:18px">'
+   +'<div style="font-size:19px;font-weight:700;margin-bottom:8px">Kalitlarni kiriting</div>'
+   +'<div style="font-size:14px;line-height:1.45;color:#ccc">Jarvis o\u2018z kalitingiz bilan ishlaydi. Kalit faqat shu brauzerda saqlanadi, bu saytning serveriga yuborilmaydi: u to\u2018g\u2018ridan-to\u2018g\u2018ri Google (Gemini) va ElevenLabs\u2019ga boradi.</div>'
+   +'<label style="display:block;margin:12px 0 4px;font-size:14px">Gemini kaliti (majburiy)</label>'
+   +'<input id="jvg" type="password" autocomplete="off" placeholder="AIza..." style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #444;background:#0c0c10;color:#fff;font-size:16px">'
+   +'<div style="font-size:13px;margin-top:4px"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:#7cc4ff">aistudio.google.com/apikey</a> saytida bepul kalit olasiz</div>'
+   +'<label style="display:block;margin:12px 0 4px;font-size:14px">ElevenLabs kaliti (ixtiyoriy)</label>'
+   +'<input id="jve" type="password" autocomplete="off" placeholder="sk_..." style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #444;background:#0c0c10;color:#fff;font-size:16px">'
+   +'<div style="display:flex;gap:10px;margin-top:16px"><button id="jvs" style="flex:1;height:44px;border:0;border-radius:12px;background:#ee3d9d;color:#fff;font-size:16px;font-weight:700">Saqlash</button>'
+   +'<button id="jvc" style="height:44px;padding:0 16px;border:1px solid #555;border-radius:12px;background:transparent;color:#fff;font-size:16px">Yopish</button></div>'
+   +'<div style="font-size:12px;color:#999;margin-top:10px">Kalitni hech kimga bermang. Umumiy kompyuterda ishlatgan bo\u2018lsangiz, keyin kalitni o\u2018chiring.</div></div>';
+  document.body.appendChild(o);
+  const g=o.querySelector('#jvg'),e=o.querySelector('#jve');g.value=gkey();e.value=ekey();
+  o.querySelector('#jvc').onclick=()=>{o.style.display='none';};
+  o.querySelector('#jvs').onclick=()=>{localStorage.setItem('jvw_gkey',g.value.trim());localStorage.setItem('jvw_ekey',e.value.trim());o.style.display='none';toast('Kalitlar saqlandi.');};
+}
+window.__jvShowKeys=showKeys;
+
+/* ---------- bond / memory / alarms ---------- */
+function bondInfo(xp){let i=0;C.LEVELS.forEach((l,k)=>{if(xp>=l[0])i=k;});const f=C.LEVELS[i][0],c=i+1<C.LEVELS.length?C.LEVELS[i+1][0]:f;return{name:C.LEVELS[i][1],xp:xp,floor:f,ceil:c,level:i};}
+const loadBond=()=>ls.get('bond',{xp:0,last:0,day:''});
+function bondGain(){const b=loadBond(),before=bondInfo(b.xp).level;b.xp+=1;if(b.day!==today()){b.xp+=5;b.day=today();}b.last=Date.now()/1000;ls.set('bond',b);const info=bondInfo(b.xp);return[info,info.level>before?info.name:null];}
+function hello(){
+  const b=loadBond(),now=Date.now()/1000,gap=b.last?now-b.last:null,h=new Date().getHours();let say,mood;
+  if(gap===null){say='Salom! Men Jarvisman. Tanishganimdan xursandman.';mood='happy';}
+  else if(gap<600){say='';mood='neutral';}
+  else if(gap>3*86400){say="[sighs] Biroz sog'inib qoldim. Yaxshi keldingiz!";mood='love';}
+  else if(gap>86400){say="Sizni ko'rganimdan xursandman! Bugun nima qilamiz?";mood='happy';}
+  else if(h<11){say='Xayrli tong! Kayfiyatingiz qalay?';mood='happy';}
+  else if(h>=18){say="Xayrli kech! Kuningiz qanday o'tdi?";mood='happy';}
+  else{say='Salom! Eshitaman.';mood='happy';}
+  b.last=now;ls.set('bond',b);return{say:say,mood:mood,bond:bondInfo(b.xp)};
+}
+function makeAlarm(spec){
+  if(!spec||typeof spec!=='object')return null;
+  const now=Date.now()/1000,label=String(spec.label||'').trim().slice(0,60),at=String(spec.at||'').trim();let mins=parseFloat(spec.in_minutes||0);if(!isFinite(mins))mins=0;
+  let due=null;const m=/^(\d{1,2}):(\d{2})$/.exec(at);
+  if(m&&+m[1]<24&&+m[2]<60){const d=new Date();d.setHours(+m[1],+m[2],0,0);due=d.getTime()/1000;if(due<=now+5)due+=86400;}
+  else if(mins>0)due=now+mins*60;
+  if(due===null||due-now>7*86400)return null;
+  const a=ls.get('alarms',[]);a.push({due:due,label:label});a.sort((x,y)=>x.due-y.due);ls.set('alarms',a.slice(0,20));return[due,label];
+}
+function dueAlarms(){
+  const now=Date.now()/1000,a=ls.get('alarms',[]);
+  const fire=a.filter(x=>x.due<=now).map(x=>now-x.due>180?Object.assign({},x,{label:((x.label||'')+' (kechikdi)').trim()}):x);
+  const rest=a.filter(x=>x.due>now);if(fire.length)ls.set('alarms',rest);
+  return{fire:fire,next:rest.length?hhmm(rest[0].due):''};
+}
+function phoneAction(text,spec){
+  if(!spec||typeof spec!=='object')return null;
+  const act=String(spec.do||''),val=String(spec.value||'').trim(),pat=C.PHONE_WORDS[act];
+  if(!pat||!new RegExp(pat,'i').test(text))return null;
+  if(act==='music'&&val){chip("\u25B6 YouTube'da ochish: "+val.slice(0,60),'https://www.youtube.com/results?search_query='+encodeURIComponent(val.slice(0,80)));return"Tayyor, pastdagi tugmani bosib YouTube'da oching.";}
+  if(act==='dial'){const d=val.replace(/[^\d+]/g,'');if(d.length<3)return'Raqamni aniq ayting.';chip('\uD83D\uDCDE Terish: '+d,'tel:'+d);return'Raqam tayyor, tugmani bosing.';}
+  if(act==='open_url'&&/^https:\/\//.test(val)){chip('\uD83C\uDF10 Ochish',val);return'Havola tayyor, tugmani bosing.';}
+  if(['torch_on','torch_off','battery','volume'].indexOf(act)>=0)return'Bu amal faqat Termux versiyasida ishlaydi.';
+  return null;
+}
+
+/* ---------- Gemini ---------- */
+async function gemCall(model,body){
+  if(!gkey()){showKeys();throw new Error('Gemini kaliti kiritilmagan');}
+  const r=await realFetch(BASE+'/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':gkey()},body:JSON.stringify(body)});
+  if(!r.ok){const t=await r.text();throw new Error('Gemini '+r.status+': '+t.slice(0,140));}
+  return r.json();
+}
+async function gem(contents,persona){
+  const notes=ls.get('mem',[]);
+  let system=C.SYS+(notes.length?' You remember about the user: '+notes.join('; ')+'.':'');
+  system+=" Your friendship level with the user is '"+bondInfo(loadBond().xp).name+"'. The higher it is, the warmer and more personal you sound. Never be romantic and never make the user feel guilty for being away.";
+  system+=' Current local time: '+new Date().toLocaleString('en-US',{weekday:'long',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})+'.';
+  system+=C.PERSONAS[persona]||'';
+  const dz=ls.get('diary',[]).slice(-12);if(dz.length)system+=' Diary entries of the user (oldest first): '+dz.map(e=>e.d+': '+e.t).join(' | ')+'.';
+  const j=await gemCall(GM,{system_instruction:{parts:[{text:system}]},contents:contents,generationConfig:{responseMimeType:'application/json'}});
+  let raw;try{raw=j.candidates[0].content.parts[0].text.trim();}catch(e){return null;}
+  let o={};try{o=JSON.parse(raw);}catch(e){o={};}
+  if(!o||typeof o!=='object'||Array.isArray(o))o={};
+  return{j:o,say:String(o.say||'').trim(),mood:C.MOODS.indexOf(o.mood)>=0?o.mood:'neutral',raw:raw,notes:notes};
+}
+async function webAnswer(text){
+  try{
+    const j=await gemCall(GM,{system_instruction:{parts:[{text:'You are Jarvis, a friendly voice assistant. Answer in Uzbek (Latin letters) in at most three short plain sentences, no markdown, no emojis. Use Google Search for current facts. If no city is given for weather, assume Tashkent.'}]},contents:[{role:'user',parts:[{text:text}]}],tools:[{google_search:{}}]});
+    const t=j.candidates[0].content.parts.map(p=>p.text||'').join(' ').trim();return t||null;
+  }catch(e){return null;}
+}
+function remember(text,say){history.push({role:'user',parts:[{text:text}]});history.push({role:'model',parts:[{text:say}]});history=history.slice(-40);}
+async function chat(d){
+  const text=String(d.text||''),img=d.image||null,persona=d.persona||'jarvis';
+  if(persona!==curPersona){history=[];curPersona=persona;}
+  if(!img&&persona!=='translator'&&WEBRE.test(text)){const a=await webAnswer(text);if(a){remember(text,a);const bi=bondGain();return{reply:a,mood:'neutral',bond:bi[0],levelup:bi[1]};}}
+  const parts=[{text:text}];if(img)parts.push({inline_data:{mime_type:'image/jpeg',data:img}});
+  const r=await gem(history.slice(-12).concat([{role:'user',parts:parts}]),persona);
+  if(!r)return{reply:null};
+  let j=r.j,say=r.say;const mood=r.mood,notes=r.notes;
+  if(!say&&!Object.keys(j).length)say=r.raw;
+  if(img)j=Object.assign({},j,{forget:false,alarm_cancel:false,alarm:null,diary:'',phone:null,remember:''});
+  const rem=String(j.remember||'').trim().slice(0,120);
+  if(j.forget===true)ls.set('mem',[]);else if(rem&&notes.indexOf(rem)<0&&!SECRET.test(rem))ls.set('mem',notes.concat([rem]).slice(-30));
+  if(j.alarm_cancel===true){ls.set('alarms',[]);say="Yaxshi, hamma eslatmalarni o'chirdim.";}
+  else{const made=makeAlarm(j.alarm);if(made)say='Yaxshi, soat '+hhmm(made[0])+" ga qo'ydim"+(made[1]?': '+made[1]:'')+'.';}
+  const dt=String(j.diary||'').trim().slice(0,300);
+  if(dt&&!SECRET.test(dt)){const dz=ls.get('diary',[]);dz.push({d:today(),t:dt});ls.set('diary',dz.slice(-60));}
+  const ph=phoneAction(text,j.phone);if(ph)say=ph;
+  remember(text,say);const bi=bondGain();
+  return{reply:say,mood:mood,bond:bi[0],levelup:bi[1]};
+}
+async function look(d){
+  if(!d.image)return{reply:'',mood:'neutral'};
+  const can=Date.now()/1000-lastLook>90;
+  const prompt='[Idle glance] You are idle and just looked through the phone camera. React to the picture with a mood. '
+    +(can?'If you see a person or something interesting, say ONE short spontaneous remark or a friendly question about it; otherwise say must be an empty string. ':'Do not speak now: say must be an empty string. ')
+    +'Never describe the picture in detail.';
+  let r;try{r=await gem(history.slice(-6).concat([{role:'user',parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:d.image}}]}]),'jarvis');}catch(e){return{reply:'',mood:'neutral'};}
+  if(!r)return{reply:'',mood:'neutral'};
+  let say=r.say;
+  if(say&&can){lastLook=Date.now()/1000;remember('[You glanced through the camera]',say);}else say='';
+  return{reply:say,mood:r.mood};
+}
+async function draw(d){
+  const prompt='Draw a simple, cute, flat cartoon illustration for children of: '+String(d.text||'').slice(0,200)+'. Return ONLY one complete SVG with viewBox="0 0 400 400", bright colors, rounded shapes and a soft background rectangle. No text, no scripts, no external images. Start with <svg and end with </svg>.';
+  let j;try{j=await gemCall(GM,{contents:[{role:'user',parts:[{text:prompt}]}]});}catch(e){return{svg:''};}
+  let raw='';try{raw=j.candidates[0].content.parts[0].text;}catch(e){return{svg:''};}
+  const m=/<svg[\s\S]*<\/svg>/i.exec(raw);if(!m)return{svg:''};
+  let svg=m[0].replace(/<script[\s\S]*?<\/script>|<foreignObject[\s\S]*?<\/foreignObject>/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi,'').replace(/(xlink:)?href\s*=\s*("[^"]*"|'[^']*')/gi,'');
+  if(svg.slice(0,300).indexOf('xmlns=')<0)svg=svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');
+  return svg.length>60000?{svg:''}:{svg:svg};
+}
+
+/* ---------- voices ---------- */
+const GV=['Kore','Leda','Aoede','Zephyr','Puck','Charon','Sulafat','Algieba'];
+async function voices(){
+  const out=GV.map(n=>({id:'google:'+n,name:n+' (Gemini, bepul)'}));
+  out.push({id:'dev:tr',name:'Telefon ovozi (zaxira)'});
+  if(ekey()){try{const r=await realFetch('https://api.elevenlabs.io/v1/voices',{headers:{'xi-api-key':ekey()}});if(r.ok){const j=await r.json();(j.voices||[]).forEach(v=>out.push({id:v.voice_id,name:v.name}));}}catch(e){}}
+  return out;
+}
+function geminiText(t){return t.replace(/\[(laughs?|laughter)\]/gi,'<laugh>').replace(/\[sighs?\]/gi,'<sigh>').replace(/\[whispers?\]/gi,'<whispers>').replace(/\[gasps?\]/gi,'<gasp>').replace(/\[[^\]]*\]/g,'').replace(/\s+/g,' ').trim();}
+function silentWav(sec){const sr=8000,n=Math.max(1,Math.floor(sr*sec)),b=new ArrayBuffer(44+n),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);new Uint8Array(b,44).fill(128);return new Blob([b],{type:'audio/wav'});}
+function devVoice(text,en){
+  const clean=text.replace(/\[[^\]]*\]/g,'').trim();
+  try{const u=new SpeechSynthesisUtterance(clean),vs=speechSynthesis.getVoices(),v=en?vs.find(x=>/^en/i.test(x.lang)):(vs.find(x=>/^uz/i.test(x.lang))||vs.find(x=>/^tr/i.test(x.lang)));if(v){u.voice=v;u.lang=v.lang;}else u.lang=en?'en-US':'tr-TR';u.pitch=1.15;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}
+  return new Response(silentWav(Math.max(1,clean.length*0.07)),{status:200,headers:{'Content-Type':'audio/wav','X-Voice':'device'}});
+}
+const TTS_CHAIN=[['i','gemini-3.8-flash-lite-tts'],['i','gemini-3.8-flash-tts'],['g','gemini-3.1-flash-tts-preview'],['g','gemini-2.5-flash-preview-tts']];
+const blocked={};window.__jvBlocked=blocked;
+const plainText=t=>t.replace(/\[[^\]]*\]/g,'').replace(/\s+/g,' ').trim();
+function b64u8(b64){const bin=atob(b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return u8;}
+function pcmWav(pcm,rate){const b=new ArrayBuffer(44+pcm.length),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};w(0,'RIFF');v.setUint32(4,36+pcm.length,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,pcm.length,true);new Uint8Array(b,44).set(pcm);return new Blob([b],{type:'audio/wav'});}
+function apiErr(label,r,t){const e=new Error(label+' '+r.status+': '+t.slice(0,100));e.status=r.status;return e;}
+async function ttsOne(kind,model,text,name){
+  if(kind==='i'){
+    const r=await realFetch(BASE+'/interactions',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':gkey()},body:JSON.stringify({model:model,input:[{type:'user_input',content:[{type:'text',text:geminiText(text)}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice:name}]}})});
+    if(!r.ok)throw apiErr('Gemini ovoz',r,await r.text());
+    const j=await r.json();let data=null;
+    (j.steps||[]).forEach(st=>{if(st.type==='model_output')(st.content||[]).forEach(c=>{if(c.type==='audio'&&c.data)data=c.data;});});
+    if(!data)throw new Error('Gemini ovoz: audio kelmadi');
+    return new Blob([b64u8(data)],{type:'audio/wav'});
+  }
+  const r=await realFetch(BASE+'/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':gkey()},body:JSON.stringify({contents:[{parts:[{text:plainText(text)}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:name}}}}})});
+  if(!r.ok)throw apiErr('Gemini ovoz',r,await r.text());
+  const j=await r.json(),parts=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];
+  const p=parts.find(x=>x.inlineData||x.inline_data);if(!p)throw new Error('Gemini ovoz: audio kelmadi');
+  const d=p.inlineData||p.inline_data,mime=d.mimeType||d.mime_type||'',u8=b64u8(d.data);
+  if(/wav/i.test(mime))return new Blob([u8],{type:'audio/wav'});
+  return pcmWav(u8,+((/rate=(\d+)/.exec(mime)||[0,24000])[1]));
+}
+async function ttsGemini(text,name){
+  let lastErr=null,rate=false;
+  for(const [kind,model] of TTS_CHAIN){
+    if(blocked[model]&&blocked[model]>Date.now()){rate=true;continue;}
+    try{return new Response(await ttsOne(kind,model,text,name),{status:200,headers:{'Content-Type':'audio/wav'}});}
+    catch(e){lastErr=e;if(e.status===429){blocked[model]=Date.now()+60000;rate=true;}}
+  }
+  const e=lastErr||new Error('Gemini ovozi band');if(rate)e.status=429;throw e;
+}
+let lastToast=0;
+function ttsNotice(e){
+  if(Date.now()-lastToast<120000)return;lastToast=Date.now();
+  toast(e&&e.status===429?'Gemini ovoz limiti tugadi, hozircha telefon ovozi ishlatilmoqda. Bir necha daqiqadan keyin qayta uriniladi.':'Gemini ovozi ishlamadi, telefon ovozi ishlatildi. '+String((e&&e.message)||e).slice(0,70));
+}
+async function tts(d){
+  const text=String(d.text||''),voice=String(d.voice||'google:Kore'),en=['coach','teacher'].indexOf(d.persona)>=0;
+  if(voice.indexOf('dev:')===0)return devVoice(text,en);
+  if(voice.indexOf('google:')===0){
+    if(!gkey()){showKeys();return devVoice(text,en);}
+    try{return await ttsGemini(text,voice.slice(7));}catch(e){ttsNotice(e);return devVoice(text,en);}
+  }
+  if(!ekey())return devVoice(text,en);
+  const r=await realFetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(voice)+'?output_format=mp3_44100_64',{method:'POST',headers:{'xi-api-key':ekey(),'Content-Type':'application/json','Accept':'audio/mpeg'},body:JSON.stringify({text:text,model_id:'eleven_v3'})});
+  if(!r.ok){const t=await r.text();toast('ElevenLabs xatosi, telefon ovozi ishlatildi. '+t.slice(0,80));return devVoice(text,en);}
+  return new Response(await r.blob(),{status:200,headers:{'Content-Type':'audio/mpeg'}});
+}
+
+/* ---------- fetch router ---------- */
+window.fetch=function(url,opts){
+  const m=typeof url==='string'?/^\/(hello|voices|due|chat|look|draw|tts)$/.exec(url):null;
+  if(!m)return realFetch(url,opts);
+  let d={};try{d=opts&&opts.body?JSON.parse(opts.body):{};}catch(e){}
+  const route=m[1];
+  const run=async()=>{
+    if(route==='hello')return jres(hello());
+    if(route==='due')return jres(dueAlarms());
+    if(route==='voices')return jres(await voices());
+    if(route==='chat')return jres(await chat(d));
+    if(route==='look')return jres(await look(d));
+    if(route==='draw')return jres(await draw(d));
+    return await tts(d);
+  };
+  return run().catch(e=>{
+    if(route==='tts')return new Response(String(e.message||e).slice(0,150),{status:502});
+    if(route==='chat')toast(String(e.message||e).slice(0,150));
+    return jres({reply:null,error:String(e.message||e).slice(0,150)});
+  });
+};
+
+/* ---------- key button in the menu + first-run prompt ---------- */
+const menu=document.getElementById('menu');
+if(menu){const b=document.createElement('button');b.className='pb';b.textContent='\uD83D\uDD11 Kalit';b.onclick=showKeys;menu.appendChild(b);}
+if(!gkey())setTimeout(showKeys,400);
+})();
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const face=$('#face'),eyes=$('#eyes'),gaze=$('#gaze'),flat=$('#mFlat'),open=$('#mOpen'),smile=$('#mSmile'),frown=$('#mFrown'),sub=$('#sub');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const MOODS=['neutral','happy','surprised','thinking','sleepy','sad','laugh','love','angry','wink','cry','shy','excited','confused','cool','scared','dizzy','smirk','bored','kiss'];
+const clean=s=>s.replace(/\[[^\]]*\]/g,'').replace(/\s+/g,' ').trim();
+const WAKE=/jarv|harv|garv|charv|travis|[jgxhcsz]h?[aeou]r?v[iy]|[ждхгшч]+арв/i;
+const MODES=['🎙 Suhbat: bosib','🎙 Suhbat: doimiy','🎙 Suhbat: “Jarvis”'];
+let state='idle',mood='neutral',rec=null,heard='',voices=[],voice=localStorage.getItem('jv')||'',audio=new Audio(),mode=0,last=Date.now(),moodT=null,wl=null,fx=null,AC=null;
+const mWave=$('#mWave'),mSmirk=$('#mSmirk'),mLine=$('#mLine'),mKiss=$('#mKiss');
+function rest(){
+  const sm=['happy','love','wink','excited','cool'].includes(mood),fr=['sad','angry','cry','confused'].includes(mood),op=mood==='surprised'||mood==='laugh';
+  const wv=mood==='scared'||mood==='dizzy',sk=mood==='smirk',ln=mood==='bored',ks=mood==='kiss';
+  flat.style.display=(sm||fr||op||wv||sk||ln||ks)?'none':'';
+  smile.style.display=sm?'':'none';frown.style.display=fr?'':'none';open.style.display=op?'':'none';
+  mWave.style.display=wv?'':'none';mSmirk.style.display=sk?'':'none';mLine.style.display=ln?'':'none';mKiss.style.display=ks?'':'none';
+  if(op){open.setAttribute('rx',mood==='laugh'?52:22);open.setAttribute('ry',mood==='laugh'?40:28);}
+}
+function mouth(n){
+  if(!n){rest();return;}
+  flat.style.display='none';smile.style.display='none';frown.style.display='none';
+  mWave.style.display='none';mSmirk.style.display='none';mLine.style.display='none';mKiss.style.display='none';open.style.display='';
+  open.setAttribute('rx',n===1?26:48);open.setAttribute('ry',n===1?20:38);
+}
+const bL=$('#bL'),bR=$('#bR');
+const BR={neutral:[205,0,205,0],happy:[187,0,187,0],surprised:[160,0,160,0],thinking:[170,-6,207,-4],sleepy:[247,0,247,0],sad:[207,-20,207,20],laugh:[181,-6,181,6],love:[187,-10,187,10],angry:[219,22,219,-22],wink:[190,0,212,0],cry:[210,-22,210,22],shy:[200,-8,200,8],excited:[175,-4,175,4],confused:[196,10,172,-8],cool:[200,0,200,0],scared:[180,-16,180,16],dizzy:[200,-6,200,6],smirk:[212,6,190,-12],bored:[228,0,228,0],kiss:[196,-6,196,6]};
+function brows(){const b=BR[mood]||BR.neutral;bL.style.transform='translate(378px,'+b[0]+'px) rotate('+b[1]+'deg)';bR.style.transform='translate(908px,'+b[2]+'px) rotate('+b[3]+'deg)';}
+function look(){
+  if(fx){gaze.style.transform='translate('+fx[0]+'px,'+fx[1]+'px)';return;}
+  gaze.style.transform=(state==='thinking'||mood==='thinking')?'translate(46px,-34px)':(mood==='shy'?'translate(-44px,16px)':mood==='smirk'?'translate(34px,-6px)':mood==='bored'?'translate(-30px,20px)':'translate(0,0)');
+}
+function setState(s){state=s;document.body.dataset.s=s;if(s!=='talking')rest();look();}
+function setMood(m){mood=MOODS.includes(m)?m:'neutral';document.body.dataset.mood=mood;document.body.dataset.blush=['happy','love','laugh','shy','wink','excited','kiss'].includes(mood)?'1':'0';brows();if(state!=='talking')rest();look();}
+function touch(){last=Date.now();if(mood==='sleepy')setMood('neutral');}
+async function initWake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>{wl=null;};}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')initWake();});
+setInterval(()=>{if(state==='talking')mouth(1+Math.floor(Math.random()*2));},140);
+function blink(){eyes.classList.add('blink');setTimeout(()=>eyes.classList.remove('blink'),140);setTimeout(blink,2400+Math.random()*3600);}
+blink();
+setInterval(()=>{if(state==='idle'&&mood==='neutral'&&!fx)gaze.style.transform='translate('+((Math.random()-.5)*60)+'px,'+((Math.random()-.5)*30)+'px)';},2300);
+setInterval(()=>{if(state==='idle'&&mood!=='sleepy'&&Date.now()-last>60000)setMood('sleepy');},5000);
+async function loadVoices(){try{voices=await(await fetch('/voices')).json();}catch(e){}if(!voice)voice=voices.length?voices[0].id:'21m00Tcm4TlvDq8ikWAM';}
+function chunks(t){return [t];}
+async function fetchAudio(t){
+  const r=await fetch('/tts',{method:'POST',body:JSON.stringify({text:t,voice:voice,persona:persona})});
+  if(!r.ok){throw new Error((await r.text()).slice(0,140));}
+  return URL.createObjectURL(await r.blob());
+}
+function play(u,text,m){
+  return new Promise(res=>{
+    audio.src=u;
+    audio.onplay=()=>{setState('talking');if(text){sub.textContent=clean(text);setMood(m);}};
+    audio.onended=audio.onerror=res;
+    audio.play().catch(res);
+  });
+}
+async function say(t,show,m){
+  if(!voice)await loadVoices();
+  const ps=chunks(t).map(c=>{const p=fetchAudio(c);p.catch(()=>{});return p;});
+  try{
+    for(let i=0;i<ps.length;i++){await play(await ps[i],i===0&&show?t:null,m);}
+  }catch(e){sub.textContent=(show?clean(t)+' ':'')+'(Ovoz xatosi: '+e.message+')';}
+  setState('idle');
+  clearTimeout(moodT);moodT=setTimeout(()=>{if(state==='idle'&&mood!=='sleepy')setMood(clockMode?'sleepy':'neutral');},7000);
+}
+const camEl=$('#cam'),modes=[null,'environment','user'],labels=['📷 Kamera','📷 Kamera: orqa','📷 Kamera: old'];
+let camStream=null,camMode=0;
+async function setCam(m){
+  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
+  camMode=m;camEl.style.display='none';$('#kc').textContent=labels[m];$('#kc').className=m?'on':'';
+  if(!m&&free){free=false;clearTimeout(freeT);$('#fc').className='';}
+  if(!m)return;
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:modes[m]},audio:false});
+    camEl.srcObject=camStream;await camEl.play();camEl.style.transform=m===2?'scaleX(-1)':'none';camEl.style.display='block';
+  }catch(e){camMode=0;$('#kc').textContent=labels[0];$('#kc').className='';sub.textContent='Kamera ruxsati kerak ('+e.name+')';}
+}
+$('#kc').onclick=()=>setCam((camMode+1)%3);
+function frame(mw){
+  if(!camStream||!camEl.videoWidth)return null;
+  const c=document.createElement('canvas'),w=Math.min(mw||640,camEl.videoWidth);
+  c.width=w;c.height=Math.round(camEl.videoHeight*w/camEl.videoWidth);
+  c.getContext('2d').drawImage(camEl,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.7).split(',')[1];
+}
+const TRIG=/qara|ko.r|kamera|nima bor|rasm|o.qi|oqib|tarjima|bu nima|nima bu|yozuv|matn|vazifa|tekshir|aniqla|смотр|прочит|перевед|что это|look|see|read|translate|what is/i;
+const READ=/o.qi|oqib|tarjima|yozuv|matn|vazifa|прочит|перевед|read|translate/i;
+let followUntil=0,free=false,freeT=null;
+function next(ms){if(mode)setTimeout(()=>{if(state==='idle'&&mode)listen(mode===2&&Date.now()>followUntil);},ms);}
+async function ask(t,imgOverride){
+  if(await accVoice(t)){next(400);return;}
+  if(DRAWRE.test(t)){await drawFlow(t);next(400);return;}
+  setState('thinking');
+  try{
+    const img=imgOverride||((camStream&&TRIG.test(t))?frame(READ.test(t)?1024:640):null);
+    const r=await fetch('/chat',{method:'POST',body:JSON.stringify({text:t,image:img,persona:persona})});
+    const j=await r.json();
+    if(!j.reply){sub.textContent='Javob olinmadi. Internetni tekshiring.';setState('idle');}
+    else{setBond(j.bond);await say(j.reply,true,j.mood);if(j.levelup){setMood('love');chirp();sub.textContent='❤ Yangi daraja: '+j.levelup;clearTimeout(moodT);moodT=setTimeout(()=>{if(state==='idle')setMood('neutral');},6000);}}
+  }catch(e){sub.textContent='Xatolik chiqdi.';setState('idle');}
+  if(mode===2)followUntil=Date.now()+10000;
+  next(400);
+}
+function listen(wake,quiet){
+  if(!SR){sub.textContent='Bu brauzerda mikrofon ishlamaydi. Chrome’da oching.';return;}
+  wake=wake===true;
+  try{if(rec)rec.abort();}catch(e){}
+  const me=rec=new SR();me.lang=wake?'en-US':recLang();me.interimResults=true;me.continuous=wake;heard='';
+  let fired=false;
+  me.onstart=()=>{if(!wake)setState('listening');};
+  me.onresult=e=>{
+    let t='';for(const r of e.results)t+=r[0].transcript;heard=t;
+    if(wake){
+      if(!fired&&WAKE.test(t)){
+        fired=true;try{me.abort();}catch(x){}
+        touch();setMood('surprised');chirp();sub.textContent='Eshitaman...';
+        setTimeout(()=>{setMood('neutral');listen(false);},300);
+      }
+    }else sub.textContent=t;
+  };
+  me.onend=()=>{
+    if(me!==rec||fired)return;
+    if(!wake&&state!=='listening')return;
+    const h=heard.trim();
+    if(wake){next(150);return;}
+    setState('idle');
+    if(h){touch();ask(h);}
+    else if(mode)next(300);
+    else if(!quiet)sub.textContent='Eshitmadim. Yana bosing.';
+  };
+  me.onerror=e=>{
+    if(e.error==='no-speech'||e.error==='aborted')return;
+    sub.textContent='Mikrofon xatosi: '+e.error;setState('idle');mode=0;$('#sc').textContent=MODES[0];$('#sc').className='';
+  };
+  me.start();
+}
+function scheduleFree(){clearTimeout(freeT);if(free)freeT=setTimeout(glance,25000+Math.random()*20000);}
+async function glance(){
+  if(free&&camStream&&state==='idle'&&document.visibilityState==='visible'&&Date.now()-last>15000){
+    const img=frame(384);
+    if(img){
+      try{
+        const r=await fetch('/look',{method:'POST',body:JSON.stringify({image:img})});
+        const j=await r.json();
+        if(state==='idle'){
+          if(j.reply){last=Date.now();await say(j.reply,true,j.mood);if(/\?\s*$/.test(clean(j.reply)))listen(false,true);}
+          else if(j.mood&&j.mood!=='neutral'){setMood(j.mood);clearTimeout(moodT);moodT=setTimeout(()=>{if(state==='idle')setMood('neutral');},4500);}
+        }
+      }catch(e){}
+    }
+  }
+  scheduleFree();
+}
+$('#fc').onclick=()=>{
+  touch();
+  if(free){free=false;clearTimeout(freeT);$('#fc').className='';sub.textContent='Erkin rejim o\u02bbchirildi.';return;}
+  if(!camStream){sub.textContent='Avval kamerani yoqing, keyin “Erkin”ni bosing.';return;}
+  free=true;freeSince=Date.now();$('#fc').className='on';sub.textContent='Erkin rejim: Jarvis kamera orqali atrofga qaraydi.';scheduleFree();
+};
+$('#gc').onclick=()=>{touch();if(state!=='idle')return;ask('Menga o‘yin taklif qil: topishmoq, viktorina yoki ertak.');};
+function setBond(b){
+  if(!b)return;
+  $('#bn').textContent=b.name;
+  $('#bf').style.width=(b.ceil>b.floor?Math.min(100,(b.xp-b.floor)/(b.ceil-b.floor)*100):100)+'%';
+}
+let pendingHello=null;
+fetch('/hello').then(r=>r.json()).then(h=>{
+  setBond(h.bond);
+  if(h.say){pendingHello=h;setMood(h.mood);sub.textContent=clean(h.say)+' (bosing)';}
+}).catch(()=>{});
+$('#ec').onclick=async()=>{
+  touch();
+  if(state!=='idle')return;
+  if(!camStream){sub.textContent='Kamera yoqilyapti...';await setCam(1);if(!camStream)return;await new Promise(r=>setTimeout(r,900));}
+  const img=frame(1024);
+  if(!img){sub.textContent='Kamera hali tayyor emas. Yana bosing.';return;}
+  ask('Kameradagi rasmga qara. Yozuv bo\u2018lsa, muhimini o\u2018qib ber va o\u2018zbekchaga tarjima qil. Uy vazifasi bo\u2018lsa, qadamma-qadam tushuntir. Narsa, o\u2018simlik yoki taom bo\u2018lsa, nima ekanini ayt.',img);
+};
+const pad=n=>String(n).padStart(2,'0');
+let clockMode=false,nextAlarm='',ringing=false,ringT=null,ringN=0;
+function tickClock(){const d=new Date();$('#ct').textContent=pad(d.getHours())+':'+pad(d.getMinutes());$('#ca').textContent=nextAlarm?'\u23F0 '+nextAlarm:'';}
+setInterval(tickClock,1000);tickClock();
+function closeMenus(){document.body.dataset.menu='0';$('#mb').classList.remove('on');document.querySelectorAll('#accm,#modem').forEach(x=>x.classList.remove('on'));}
+$('#mb').onclick=()=>{touch();const o=document.body.dataset.menu==='1';closeMenus();if(!o){document.body.dataset.menu='1';$('#mb').classList.add('on');}};
+function setClock(on){clockMode=on;document.body.dataset.clock=on?'1':'0';$('#tc').classList.toggle('on',on);setMood(on?'sleepy':'neutral');}
+$('#tc').onclick=()=>{touch();closeMenus();setClock(!clockMode);};
+function tone(fs,dur){
+  try{
+    const c=AC||(AC=new (window.AudioContext||window.webkitAudioContext)());
+    if(c.state==='suspended')c.resume();
+    fs.forEach((f,i)=>{
+      const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*dur;
+      o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+dur*.95);
+      o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur);
+    });
+  }catch(e){}
+}
+function stopRing(){ringing=false;clearInterval(ringT);setMood('neutral');}
+function ring(items){
+  const label=items.map(x=>x.label).filter(Boolean).join(', ');
+  ringing=true;ringN=0;touch();setMood('surprised');
+  sub.textContent='\u23F0 '+(label||'Vaqt bo\u2018ldi!');
+  const go=()=>{
+    if(!ringing)return;
+    if(ringN++>=3){clearInterval(ringT);ringing=false;if(state==='idle')say('[excited] Vaqt bo\u2018ldi! '+label,true,'surprised');return;}
+    tone([880,1175,1568],.22);
+  };
+  go();ringT=setInterval(go,2500);
+}
+setInterval(async()=>{
+  try{
+    const d=await(await fetch('/due')).json();
+    nextAlarm=d.next||'';tickClock();
+    if(d.fire&&d.fire.length)ring(d.fire);
+  }catch(e){}
+},5000);
+const DRAWRE=/chiz|нарису|\bdraw\b/i;
+async function drawFlow(t){
+  setState('thinking');sub.textContent='Chizyapman...';
+  try{
+    const r=await fetch('/draw',{method:'POST',body:JSON.stringify({text:t})});
+    const j=await r.json();
+    if(!j.svg){sub.textContent='Chiza olmadim, yana urinib ko\u2018ring.';setState('idle');return;}
+    {const ai=$('#artimg');ai.style.width='';ai.style.height='';ai.style.maxHeight='';ai.dataset.name='jarvis_rasm.png';}
+    $('#artimg').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(j.svg);
+    $('#art').classList.add('on');
+    await say(['Mana, chizdim!','[excited] Mana, ajoyib chiqdi!','Mana sizga rasm!'][Math.floor(Math.random()*3)],true,'happy');
+  }catch(e){sub.textContent='Xatolik chiqdi.';setState('idle');}
+}
+$('#artx').onclick=()=>$('#art').classList.remove('on');
+$('#art').onclick=e=>{if(e.target.id==='art')$('#art').classList.remove('on');};
+$('#arts').onclick=()=>{
+  const img=$('#artimg'),isSvg=img.src.startsWith('data:image/svg');
+  const W=isSvg?800:(img.naturalWidth||800),H=isSvg?800:(img.naturalHeight||800);
+  const c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,0,0,W,H);
+  c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=img.dataset.name||'jarvis_rasm.png';a.click();},'image/png');
+};
+let acc=(localStorage.getItem('acc')||'').split(' ').filter(Boolean);
+function setAcc(k,on){
+  acc=acc.filter(x=>x&&x!==k);if(on)acc.push(k);
+  document.body.dataset.acc=acc.join(' ');
+  try{localStorage.setItem('acc',acc.join(' '));}catch(e){}
+  document.querySelectorAll('#accm button').forEach(b=>b.classList.toggle('on',acc.includes(b.dataset.k)));
+}
+document.querySelectorAll('#accm button').forEach(b=>{b.onclick=()=>{touch();setAcc(b.dataset.k,!acc.includes(b.dataset.k));};});
+$('#ac').onclick=()=>{touch();const o=$('#accm').classList.contains('on');closeMenus();if(!o)$('#accm').classList.add('on');};
+setAcc('',false);
+async function accVoice(t){
+  const m=t.toLowerCase();
+  if(/soat rejim|soatni ko.rsat|stol soati/.test(m)){setClock(true);return true;}
+  const key=/do.ppi/.test(m)?'doppi':/ko.zoynak/.test(m)?'glasses':/qalpoq|shlyapa/.test(m)?'party':/mo.ylov/.test(m)?'mustache':null;
+  if(!key||!/kiy|qo.y|taq|olib|yech|tashla/.test(m))return false;
+  const off=/olib|yech|tashla|kerak emas|qo.yma/.test(m);
+  setAcc(key,!off);
+  await say(off?'Mayli, oldim.':'[excited] Mana, yarashdimi?',true,off?'neutral':'happy');
+  return true;
+}
+let swallow=false,pd=null,path=0,giggleAt=0,holdT=null;
+function trackEye(e){
+  const r=face.getBoundingClientRect();
+  const nx=((e.clientX-r.left)/r.width-.5)*2,ny=((e.clientY-r.top)/r.height-.5)*2;
+  fx=[Math.max(-1,Math.min(1,nx))*50,Math.max(-1,Math.min(1,ny))*30];
+  gaze.style.transition='transform .1s';look();
+}
+function untrackEye(){fx=null;gaze.style.transition='';look();}
+function chirp(){
+  try{
+    const c=AC||(AC=new (window.AudioContext||window.webkitAudioContext)());
+    [0,.13,.26].forEach((d,i)=>{
+      const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+d;
+      o.type='sine';o.frequency.value=620+i*130;
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.11);
+      o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.12);
+    });
+  }catch(e){}
+}
+function giggle(){
+  const n=Date.now();if(n-giggleAt<2500)return;giggleAt=n;
+  touch();setMood('happy');chirp();
+  clearTimeout(moodT);moodT=setTimeout(()=>{if(state==='idle')setMood('neutral');},3000);
+}
+face.addEventListener('pointerdown',e=>{
+  touch();pd={x:e.clientX,y:e.clientY};path=0;trackEye(e);
+  clearTimeout(holdT);holdT=setTimeout(()=>{if(pd&&path<12){swallow=true;giggle();}},700);
+});
+face.addEventListener('pointermove',e=>{
+  if(!pd)return;
+  path+=Math.hypot(e.clientX-pd.x,e.clientY-pd.y);pd={x:e.clientX,y:e.clientY};trackEye(e);
+  if(path>180){swallow=true;giggle();}
+});
+function endPtr(){
+  if(!pd)return;pd=null;clearTimeout(holdT);untrackEye();
+  if(path>14)swallow=true;
+  setTimeout(()=>{swallow=false;},400);
+}
+face.addEventListener('pointerup',endPtr);
+face.addEventListener('pointercancel',endPtr);
+face.onclick=()=>{
+  if(swallow){swallow=false;return;}
+  if(!document.fullscreenElement&&document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{});}
+  touch();initWake();
+  if(document.body.dataset.menu==='1'||document.querySelector('#accm.on,#modem.on')){closeMenus();return;}
+  if(ringing){stopRing();return;}
+  if(clockMode){setClock(false);return;}
+  if(pendingHello){const h=pendingHello;pendingHello=null;say(h.say,true,h.mood);return;}
+  if(state==='talking'){audio.pause();setState('idle');return;}
+  if(state==='listening'){if(rec)rec.stop();return;}
+  if(state==='thinking')return;
+  listen();
+};
+$('#sc').onclick=()=>{
+  mode=(mode+1)%3;$('#sc').textContent=MODES[mode];$('#sc').className=mode?'on':'';sub.textContent=MODES[mode];touch();initWake();
+  if(mode){if(state==='idle')listen(mode===2);}
+  else{try{if(rec)rec.abort();}catch(e){}if(state==='listening')setState('idle');}
+};
+const isFree=id=>/^(edge|google|dev):/.test(id);
+async function cycleVoice(free){
+  touch();
+  if(!voices.length)await loadVoices();
+  const pool=voices.filter(v=>isFree(v.id)===free);
+  if(!pool.length){sub.textContent=free?'Bepul ovozlar topilmadi.':'ElevenLabs ovozlari yo\u2018q. Kalitni tekshiring.';return;}
+  let i=pool.findIndex(v=>v.id===voice);i=(i+1)%pool.length;
+  voice=pool[i].id;localStorage.setItem('jv',voice);
+  sub.textContent=(free?'Bepul ovoz ':'Premium ovoz ')+(i+1)+'/'+pool.length+': '+pool[i].name;
+  say('Salom, men Jarvisman. Mana mening yangi ovozim.',false,'happy');
+}
+$('#vc').onclick=()=>cycleVoice(true);
+$('#vp').onclick=()=>cycleVoice(false);
+const PERS={jarvis:['\u{1F916} Jarvis','#000000','uz-UZ'],bobo:['\u{1F474} Bobo','#2b1a0e','uz-UZ'],lola:['\u{1F467} Lola','#3d0f2a','uz-UZ'],robo:['\u{1F921} Robo','#0b1f4a','uz-UZ'],teacher:['\u{1F393} Teacher','#08331f','en-US'],translator:['\u{1F310} Tarjimon','#20104d','uz-UZ'],kids:['\u{1F9F8} Bolalar','#3d2c00','uz-UZ'],guest:['\u{1F389} Mehmon','#3d0a1c','uz-UZ'],coach:['\u{1F99C} Coach','#2a0f3d','en-US']};
+let persona=localStorage.getItem('persona')||'jarvis';
+if(!PERS[persona])persona='jarvis';
+function recLang(){return PERS[persona][2];}
+const modem=$('#modem');
+Object.keys(PERS).forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=PERS[k][0];b.onclick=()=>{touch();setPersona(k,true);};modem.appendChild(b);});
+function setPersona(k,announce){
+  persona=k;try{localStorage.setItem('persona',k);}catch(e){}
+  document.documentElement.style.setProperty('--bg',PERS[k][1]);
+  modem.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  if(announce&&k==='coach')setTimeout(()=>{if(state==='idle')ask('Hello coach! Start my first lesson, please.');},900);
+  if(announce){closeMenus();sub.textContent=PERS[k][0]+' rejimi yoqildi';setMood('happy');clearTimeout(moodT);moodT=setTimeout(()=>{if(state==='idle')setMood('neutral');},2500);}
+}
+$('#rc').onclick=()=>{touch();const o=modem.classList.contains('on');closeMenus();if(!o)modem.classList.add('on');};
+setPersona(persona,false);
+async function selfie(){
+  closeMenus();touch();
+  if(state!=='idle')return;
+  if(camMode!==2){sub.textContent='Old kamera yoqilyapti...';await setCam(2);if(!camStream)return;await new Promise(r=>setTimeout(r,1000));}
+  for(const n of [3,2,1]){sub.textContent=String(n);setMood('happy');chirp();await new Promise(r=>setTimeout(r,900));}
+  const v=camEl,w=v.videoWidth,h=v.videoHeight;
+  if(!w){sub.textContent='Kamera hali tayyor emas.';return;}
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d');
+  x.save();x.translate(w,0);x.scale(-1,1);x.drawImage(v,0,0,w,h);x.restore();
+  const sv=face.cloneNode(true);
+  sv.removeAttribute('id');sv.setAttribute('xmlns','http://www.w3.org/2000/svg');sv.setAttribute('width','640');sv.setAttribute('height','360');sv.removeAttribute('style');
+  sv.querySelectorAll('.acc').forEach(e=>{const on=[...e.classList].some(cl=>cl.startsWith('acc-')&&acc.includes(cl.slice(4)));e.style.opacity=on?'1':'0';});
+  sv.querySelectorAll('.heart').forEach(e=>{e.style.opacity=mood==='love'?'1':'0';});
+  sv.querySelectorAll('.eye').forEach(e=>{e.style.opacity=mood==='love'?'0':'1';});
+  sv.querySelectorAll('.cheek').forEach(e=>{e.style.opacity=document.body.dataset.blush==='1'?'.8':'0';});
+  sv.querySelectorAll('.arc,.tear,.spark,.shades,.sweat,.spiral,.kheart,.zz').forEach(e=>{e.style.opacity='0';});
+  if(mood==='dizzy'){sv.querySelectorAll('.eye').forEach(e=>{e.style.opacity='0';});sv.querySelectorAll('.spiral').forEach(e=>{e.style.opacity='1';});}
+  if(mood==='cool')sv.querySelectorAll('.shades').forEach(e=>{e.style.opacity='1';});
+  if(mood==='laugh'){sv.querySelectorAll('.eye').forEach(e=>{e.style.opacity='0';});sv.querySelectorAll('.arc').forEach(e=>{e.style.opacity='1';});}
+  if(mood==='wink'){sv.querySelectorAll('.eR').forEach(e=>{e.style.opacity='0';});sv.querySelectorAll('.aR').forEach(e=>{e.style.opacity='1';});}
+  sv.querySelectorAll('#bL,#bR,.brow').forEach(e=>{e.setAttribute('stroke','#fff');e.setAttribute('stroke-width','14');e.setAttribute('stroke-linecap','round');e.setAttribute('fill','none');});
+  const im=new Image();
+  await new Promise(res=>{im.onload=res;im.onerror=res;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(sv));});
+  const sw=Math.round(w*.36),sh=Math.round(sw*9/16),px=Math.round(w*.03),sx=w-sw-px,sy=h-sh-px;
+  x.fillStyle=PERS[persona][1];x.beginPath();
+  if(x.roundRect)x.roundRect(sx,sy,sw,sh,Math.round(sw*.08));else x.rect(sx,sy,sw,sh);
+  x.fill();x.drawImage(im,sx,sy,sw,sh);
+  const ai=$('#artimg');ai.style.width='min(80vw,125vh)';ai.style.height='auto';ai.style.maxHeight='calc(100vh - 120px)';ai.dataset.name='jarvis_selfi.png';
+  ai.src=c.toDataURL('image/jpeg',.9);$('#art').classList.add('on');
+  await say('[laughs] Mana, ajoyib chiqdi!',true,'laugh');
+}
+$('#pc').onclick=selfie;
+let freeSince=0;
+setInterval(()=>{
+  const idleMs=Date.now()-last;
+  if(free&&Date.now()-freeSince>20*60000){free=false;clearTimeout(freeT);$('#fc').className='';sub.textContent='Erkin rejim 20 daqiqadan keyin o\u2018chdi.';}
+  if(camStream&&!free&&idleMs>10*60000){setCam(0);sub.textContent='Kamera uzoq vaqt ishlatilmagani uchun o\u2018chirildi.';}
+  if(mode&&idleMs>15*60000){mode=0;$('#sc').textContent=MODES[0];$('#sc').className='';try{if(rec)rec.abort();}catch(e){}if(state==='listening')setState('idle');sub.textContent='Mikrofon uzoq vaqt ishlatilmagani uchun o\u2018chirildi.';}
+},20000);
+rest();brows();
+</script></body></html>
